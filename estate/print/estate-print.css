@@ -1,0 +1,38 @@
+/* estate-print — the estate's printed page.
+ *
+ * Contract and reasoning: estate-print.md, beside this file. Published at
+ * print/estate-print.css under the CDN's estate/ folder, unversioned, and imported by the title bar's
+ * stylesheet. estate-print.js beside it writes the three corners a stylesheet cannot know (the tenant and
+ * title, the address, printed when and by whom); this file leaves the frame out and counts the pages.
+ */
+
+@media print {
+  /* The screen's frame: controls nobody can click on paper. */
+  .estate-bar,
+  .estate-sidenav,
+  [data-estate-print="hide"],
+  .estate-tip-bubble,
+  .estate-hover-card { display: none !important; }
+
+  html, body { background: #ffffff !important; }
+
+  /* A table fits the sheet, never cut by it: the screen's sideways scroll (estate-table.css) would print only the
+   * columns that fit, so on paper the box and its scroller let the table out. A cell the application keeps on one
+   * line (a date, an amount) stays on one line; other text wraps at its own size. A table still wider than a
+   * portrait sheet turns the printout landscape (estate-print.js). */
+  .estate-table-box,
+  .estate-table-scroll { overflow: visible !important; max-height: none !important; }
+  .estate-table { max-width: 100% !important; }
+  .estate-table :is(th, td) { overflow-wrap: break-word; }
+  a[href] { color: rgb(29 78 216) !important; text-decoration: underline !important; }   /* a link prints as a link: blue-700, underlined, no address after it, and a saved PDF keeps it clickable */
+}
+
+@page {
+  margin: 15mm;
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: system-ui, sans-serif;
+    font-size: 8pt;
+    color: rgb(71 85 105);
+  }
+}
