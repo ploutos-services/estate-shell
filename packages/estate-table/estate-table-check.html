@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estate table check</title>
-<!-- It links ONLY the estate table's two files, and no Bootstrap. Placed beside
-     them on the CDN (<CDN base>/estate/table/), the sort marks and the copy icon resolve from ../icons/. Invented data. -->
-<link rel="stylesheet" href="estate-table.css">
+<!-- It links ONLY the estate table's two files, and no Bootstrap. It links
+     them where this repository keeps them, estate/table/, and the marks and icons resolve from estate/icons/; the
+     package build puts the page beside them. Invented data. -->
+<link rel="stylesheet" href="../../estate/table/estate-table.css">
 <style>
   body { font-family: system-ui, sans-serif; margin: 1rem; background: #ffffff; color: #111827; } .gap { height: 1.5rem; }
   /* Expected answers: under each table, what a reader must see after each act. A run is a comparison, not a judgment. */
@@ -651,7 +652,7 @@
   // The bare table's premise: a bare number under its key, as DataTable stored a page size — before the script reads it.
   try { localStorage.setItem('estate-table-check.bare', '20'); } catch (e) { /* no storage: the table opens at its opening size */ }
 </script>
-<script src="estate-table.js"></script>
+<script src="../../estate/table/estate-table.js"></script>
 <script>
   // What an async page does: it writes the body itself and tells the table nothing.
   (function () {

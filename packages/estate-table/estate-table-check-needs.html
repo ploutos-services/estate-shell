@@ -7,11 +7,11 @@
 <!-- The second check page (estate-table.md §The check page): the declarations that need a package or an address, measured
      with the need met. It links the same two files as example.html and TWO things more, the page's dependencies and not the
      standard's: ExcelJS 4.4.0 from cdnjs (the one workbook writer admitted), and the small server beside this page in the
-     repository (example-needs-server.js), which serves these files and answers the peek addresses with fixed bodies. Run
-     `node example-needs-server.js 8080` from the folder holding table/ and icons/, then open
-     http://localhost:8080/table/example-needs.html. The script element carries data-manual, and the page announces its tables
+     repository (estate-table-check-needs-server.js), which serves these files and answers the peek addresses with fixed bodies.
+     From the repository's root run `node packages/estate-table/estate-table-check-needs-server.js 8080 .`, then open
+     http://localhost:8080/packages/estate-table/estate-table-check-needs.html. The script element carries data-manual, and the page announces its tables
      itself after load — which is how data-manual is measured. Invented data. -->
-<link rel="stylesheet" href="estate-table.css">
+<link rel="stylesheet" href="../../estate/table/estate-table.css">
 <style>
   body { font-family: system-ui, sans-serif; margin: 1rem; background: #ffffff; color: #111827; } .gap { height: 1.5rem; }
   .expect { margin: 0.5rem 0 0 1rem; padding: 0; } .expect li { margin: 0.125rem 0; } .expect b { font-weight: 600; }
@@ -87,7 +87,7 @@
   <li><b>Hover or focus the header</b> the card reads <code>Beta: a plain answer</code>; <b>the span</b> it holds <code>&lt;b&gt;Alpha&lt;/b&gt; — the first row's record</code>; <b>the div</b> <code>the door answered 404</code>; <b>the link</b> <code>Beta: a plain answer</code>. Leaving the element hides the card.</li>
 </ol>
 
-<script src="estate-table.js" data-manual></script>
+<script src="../../estate/table/estate-table.js" data-manual></script>
 <script>
   // The page announces its tables itself: data-manual means the script decorated nothing on load.
   document.addEventListener('DOMContentLoaded', function () {

@@ -13,7 +13,7 @@
      mark); with ?impl=react it loads no estate-table.js and every table is mounted through the React renderer,
      estate-table-react.js (its React mark). Every row and cell is written as an element — a row and a cell are
      functions called as functions — which the React renderer needs (estate-table.md §Renderers). -->
-<link rel="stylesheet" href="estate-table.css">
+<link rel="stylesheet" href="../../estate/table/estate-table.css">
 <script type="importmap">{ "imports": { "react": "https://esm.sh/react@19.3.0", "react-dom": "https://esm.sh/react-dom@19.3.0", "react-dom/client": "https://esm.sh/react-dom@19.3.0/client" } }</script>
 <style>
   body { font-family: system-ui, sans-serif; margin: 1rem; background: #ffffff; color: #111827; } .gap { height: 1.5rem; }
@@ -345,7 +345,7 @@
 <script>
   // ?impl=react: the React renderer owns every table, and the plain script is not loaded at all.
   window.__estateImpl = /[?&]impl=react(&|$)/.test(location.search) ? 'react' : 'plain';
-  if (window.__estateImpl === 'plain') document.write('<script src="estate-table.js"><\/script>');
+  if (window.__estateImpl === 'plain') document.write('<script src="../../estate/table/estate-table.js"><\/script>');
 </script>
 <script type="module">
   import React from 'react';

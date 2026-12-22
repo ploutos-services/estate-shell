@@ -66,6 +66,7 @@ python3 - "$HERE/estate-table-check.html" "$OUT/table/example.html" <<'PY'
 import re, sys
 s = open(sys.argv[1]).read()
 s = re.sub(r'\s*<!--.*?-->', '', s, flags=re.S)
+s = s.replace('../../estate/table/', '')   # in the package the page sits beside the files
 s = s.replace('<title>Estate table check</title>', '<title>estate-table example</title>')
 open(sys.argv[2], 'w').write(s)
 PY
@@ -75,6 +76,7 @@ python3 - "$HERE/estate-table-check-react.html" "$OUT/table/example-react.html" 
 import re, sys
 s = open(sys.argv[1]).read()
 s = re.sub(r'\s*<!--.*?-->', '', s, flags=re.S)
+s = s.replace('../../estate/table/', '')   # in the package the page sits beside the files
 s = s.replace('<title>Estate table check — the same tables, mounted by React</title>', '<title>estate-table example — under React</title>')
 open(sys.argv[2], 'w').write(s)
 PY
@@ -84,6 +86,7 @@ python3 - "$HERE/estate-table-check-needs.html" "$OUT/table/example-needs.html" 
 import re, sys
 s = open(sys.argv[1]).read()
 s = re.sub(r'\s*<!--.*?-->', '', s, flags=re.S)
+s = s.replace('../../estate/table/', '')   # in the package the page sits beside the files
 s = s.replace('<title>Estate table check — the declarations that need something</title>', '<title>estate-table example — with a workbook writer and a server</title>')
 open(sys.argv[2], 'w').write(s)
 PY
@@ -92,6 +95,7 @@ python3 - "$HERE/estate-table-check-needs-react.html" "$OUT/table/example-needs-
 import re, sys
 s = open(sys.argv[1]).read()
 s = re.sub(r'\s*<!--.*?-->', '', s, flags=re.S)
+s = s.replace('../../estate/table/', '')   # in the package the page sits beside the files
 s = s.replace('<title>Estate table check — the declarations that need something, under the React renderer</title>', '<title>estate-table example — with a workbook writer and a server, under React</title>')
 open(sys.argv[2], 'w').write(s)
 PY
@@ -101,5 +105,18 @@ PY
 for i in sort sort-up sort-down copy copied code failed search previous next excel; do
   sed -E 's/<!--.*-->//' "$ROOT/estate/icons/$i.svg" | sed '/^[[:space:]]*$/d' > "$OUT/icons/$i.svg"
 done
+
+# Every file a page links must be in the package.
+python3 - "$OUT/table" <<'PY'
+import glob, os, re, sys
+bad = []
+for page in sorted(glob.glob(sys.argv[1] + '/*.html')):
+    s = open(page).read()
+    links = re.findall(r'<(?:link|script)\b[^>]*?\b(?:href|src)="([^"]+)"', s) + re.findall(r"(?:from|import\()\s*'(\.[^']+)'", s)
+    if not links: bad.append(os.path.basename(page) + ' links nothing')
+    bad += [os.path.basename(page) + ' links ' + l for l in links
+            if not l.startswith('https://') and not os.path.isfile(os.path.join(sys.argv[1], l))]
+if bad: sys.exit('estate-table-release: not in the package: ' + '; '.join(bad))
+PY
 
 echo "built $OUT ($VERSION)"
