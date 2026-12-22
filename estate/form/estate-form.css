@@ -39,6 +39,17 @@
   --estate-form-quiet-hov:   #f8fafc;    /* slate-50 */
   --estate-form-btn-pad-y:   0.125rem;
   --estate-form-btn-pad-x:   0.625rem;
+
+  --estate-record-nav-size:   0.8125rem;
+  --estate-record-nav-line:   1.35;
+  --estate-record-nav-pad:    0 0.5rem;
+  --estate-record-nav-gap:    1px;
+  --estate-record-nav-radius: 0.5rem;
+  --estate-record-nav-title-bg: rgb(51 65 85);  /* slate-700, a table's band: a heading, nothing to press */
+  --estate-record-nav-title-fg: #f1f5f9;        /* slate-100 */
+  --estate-record-nav-bg:     #e0e7ff;          /* indigo-100 */
+  --estate-record-nav-fg:     #1e1b4b;          /* indigo-950 */
+  --estate-record-nav-hov:    #c7d2fe;          /* indigo-200 */
 }
 
 /* A form: on a light tint, so its boundary shows against the page and every form looks the same; as wide as what it
@@ -118,6 +129,21 @@
 .estate-form .estate-button-quiet { background: var(--estate-form-field-bg); border-color: var(--estate-form-border); }
 /* The filter row's scale, so a button beside GO lines up with it. Declared last so it wins. */
 .estate-button-sm { font-size: var(--estate-form-size); line-height: var(--estate-form-line); padding: var(--estate-form-btn-pad-y) var(--estate-form-btn-pad-x); }
+
+/* A record's links in one column beside it: a <nav>, its groups each a title and links, then what acts on the record
+   (estate-record-nav-acts, estate buttons). One list with a hairline between its rows; a title looks like a table's band,
+   so nobody presses it. On a narrow screen the page puts it above the record and the groups sit side by side. */
+.estate-record-nav { background: #ffffff; border-radius: var(--estate-record-nav-radius); overflow: hidden; font-size: var(--estate-record-nav-size); line-height: var(--estate-record-nav-line); }
+.estate-record-nav-title {
+  margin: 0 0 var(--estate-record-nav-gap); padding: var(--estate-record-nav-pad); text-align: center; font-size: var(--estate-form-size); font-weight: 600;
+  letter-spacing: 0.05em; text-transform: uppercase; background: var(--estate-record-nav-title-bg); color: var(--estate-record-nav-title-fg); cursor: default; user-select: none;
+}
+.estate-record-nav a { display: block; margin: 0 0 var(--estate-record-nav-gap); padding: var(--estate-record-nav-pad); background: var(--estate-record-nav-bg); color: var(--estate-record-nav-fg); text-decoration: none; }
+.estate-record-nav a:hover { background: var(--estate-record-nav-hov); }
+.estate-record-nav-acts { display: flex; flex-direction: column; align-items: stretch; gap: var(--estate-record-nav-gap); }
+.estate-record-nav-acts .estate-button { justify-content: center; border-radius: 0; padding-block: 0; }
+@media (max-width: 1023px) { .estate-record-nav { display: flex; flex-wrap: wrap; column-gap: 0.5rem; } }
+@media print { .estate-record-nav { display: none; } }
 
 /* A refusal or a message about the form, said in words. */
 .estate-form-error { font-weight: 600; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--estate-form-radius); padding: 0.25rem 0.5rem; }

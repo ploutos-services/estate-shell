@@ -76,8 +76,8 @@
   --estate-table-compact-line:     1.35;
   --estate-table-compact-band-pad: 0.125rem 0.5rem;
   --estate-table-compact-actions-room: 4.5rem;       /* beside the title: two buttons, their gap and their inset */
-  --estate-table-compact-head-pad: 0.125rem 0.375rem;
-  --estate-table-compact-cell-pad: 0.0625rem 0.375rem;
+  --estate-table-compact-head-pad: 0.125rem 0.5rem;
+  --estate-table-compact-cell-pad: 0.125rem 0.5rem;
   --estate-table-sticky-h:    70vh;       /* how tall a sticky-header box grows before it scrolls */
   --estate-table-row-h:       calc(1.5em + 0.5rem + 1px);   /* one row, approximately: a line at the page's size, a cell's padding, the rule — data-rows counts in it */
   --estate-table-action-w:    1px;        /* an action column shrinks to its icons */
@@ -290,7 +290,9 @@
   --estate-table-band-pad: var(--estate-table-compact-band-pad);
   --estate-table-head-pad: var(--estate-table-compact-head-pad);
   --estate-table-cell-pad: var(--estate-table-compact-cell-pad);
-  --estate-table-row-h:    calc(1.35em + 0.125rem + 1px);
+  --estate-table-row-h:    calc(1.35em + 0.25rem);
+  --estate-table-frame-w:  0px;   /* no frame and no line between rows: the stripes tell rows apart */
+  --estate-table-rule-w:   0px;
   font-size: var(--estate-table-compact-size);
 }
 .estate-table-box.estate-compact .estate-table.estate-compact { font-size: var(--estate-table-size); min-width: 100%; }
