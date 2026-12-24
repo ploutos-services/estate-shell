@@ -9,6 +9,7 @@ The page shell our applications share: plain CSS and JavaScript, no framework an
 | `estate/form` | form fields |
 | `estate/tip`, `estate/hover` | tips, and cards shown on hover |
 | `estate/print` | how a page prints |
+| `estate/save` | two buttons on every drawing that save it as a PNG or an SVG |
 | `estate/icons` | one icon per action, from Heroicons |
 | `estate/weather` | a small weather page |
 | `estate/vendor`, `suncalc` | the two libraries they load |

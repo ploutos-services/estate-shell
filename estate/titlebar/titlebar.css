@@ -15,6 +15,7 @@
 @import url("../tip/estate-tip.css");
 @import url("../hover/estate-hover.css");
 @import url("../print/estate-print.css");   /* the printed page */
+@import url("../save/estate-save.css");     /* the two buttons that save a drawing */
 
 :root {
   --estate-bar-h: 56px;          /* one line; the logo is contained, never the height's cause */
