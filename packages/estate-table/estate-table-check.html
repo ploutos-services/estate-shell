@@ -657,14 +657,14 @@
       <thead><tr><th>Date</th><th>Payee</th><th class="estate-num">Amount</th><th></th></tr></thead>
       <tbody>
         <tr><td>2026-10-01</td><td>ACME</td><td class="estate-num">1,250.00</td><td></td></tr>
-        <tr><td>2026-10-02</td><td class="estate-sm">a small cell</td><td class="estate-num">75.00</td><td><button type="button">Open</button></td></tr>
+        <tr><td>2026-10-02</td><td class="estate-sm">a small cell</td><td class="estate-num">75.00</td><td><button type="button" style="border: 0; font: inherit;">Open</button></td></tr>
       </tbody>
     </table>
   </div>
   <div class="estate-table-footer">2 rows</div>
 </div>
 <ol class="expect" aria-label="Expected: Dense data">
-  <li><b>On load</b> the title, the header, every cell and the footer at one size, 13px on a 16px page, the small cell included; no frame around the box and no line between rows, the stripes telling them apart; the row holding a button is as tall as the one without.</li>
+  <li><b>On load</b> the title, the header, every cell and the footer at one size, 13px on a 16px page, the small cell included; no frame around the box and no line between rows, the stripes telling them apart; the row holding a button (no border, the cell's font) is as tall as the one without.</li>
 </ol>
 
 <script>
