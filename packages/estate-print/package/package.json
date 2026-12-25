@@ -1,6 +1,6 @@
 {
   "name": "@ploutosservices/estate-print",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A printed web page without its screen frame: the top bar, side nav and footer left out, and every sheet's margins carrying the page's title, its address, when and by whom it was printed, and page N of M.",
   "license": "Apache-2.0",
   "author": "Ploutos Services",
@@ -26,9 +26,9 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ploutosservices/estate-print.git"
+    "url": "git+https://github.com/ploutos-services/estate-print.git"
   },
   "bugs": {
-    "url": "https://github.com/ploutosservices/estate-print/issues"
+    "url": "https://github.com/ploutos-services/estate-print/issues"
   }
 }

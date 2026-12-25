@@ -16,17 +16,20 @@ It is one stylesheet and one small script. There is no framework and no build st
 ## Use it
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ploutosservices/estate-print@1/print/estate-print.css">
-<script src="https://cdn.jsdelivr.net/npm/@ploutosservices/estate-print@1/print/estate-print.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ploutos-services/estate-print@1/print/estate-print.css">
+<script src="https://cdn.jsdelivr.net/gh/ploutos-services/estate-print@1/print/estate-print.js" defer></script>
 ```
 
-(or `https://unpkg.com/@ploutosservices/estate-print@1/print/…`, or `npm install @ploutosservices/estate-print`).
+(or copy the two files from `print/`; it is not on npm).
 
 ## The contract
 
 - **Left out on paper:** `.estate-bar` (the top bar), `.estate-sidenav` (the side nav), and anything you mark
   `data-estate-print="hide"`, such as your footer, a filter bar's buttons or a toast. The content then takes the
-  full width of the sheet. Backgrounds are not printed. A link prints as its text, with no address after it.
+  full width of the sheet. Backgrounds are not printed. A link prints blue and underlined, with no address after
+  it, and a saved PDF keeps it clickable.
+- **A wide table** marked `.estate-table` is let out of its scroll box. One that cannot fit a portrait sheet even at its
+  narrowest turns the whole printout landscape.
 - **Top left:** the text of `.estate-bar-context`, or else `.estate-bar-app`, then the page's first `<h1>`, or
   else `document.title`.
 - **Bottom left:** the reader's clock, plus `data-estate-print-who="<full name>"` on `.estate-bar` when you know
@@ -45,4 +48,4 @@ Open it from a clone and print it, or save it as PDF. Every sheet should carry t
 frame. Remove the script and only `Page N of M` remains. Remove the stylesheet and the frame prints: that is the
 check going red.
 
-Questions and issues: https://github.com/ploutosservices/estate-print/issues
+Questions and issues: https://github.com/ploutos-services/estate-print/issues

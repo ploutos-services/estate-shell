@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build the package @ploutosservices/estate-print from estate/print. The package's CSS and JS are those files with their
 # comments removed and one licence line added; nothing else changes.
-#   release.sh <out-dir>         build the package folder; github.com/ploutosservices/estate-print holds it
+#   release.sh <out-dir>         build the package folder; github.com/ploutos-services/estate-print holds it
 set -euo pipefail
 OUT=${1:?usage: release.sh <out-dir>}
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../.." && pwd)
