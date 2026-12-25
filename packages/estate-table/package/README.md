@@ -21,7 +21,7 @@ the same tables mounted by React; and `table/example-needs.html` with `table/exa
 (`node example-needs-server.js 8080` from the package folder) for the Excel button and the peek card.
 
 **The whole contract** is `SPEC.md`: every class and attribute, what each does, and which renderer has measured it.
-Questions and issues: https://github.com/ploutosservices/estate-table/issues
+Questions and issues: https://github.com/ploutos-services/estate-table/issues
 
 ## Under React
 
@@ -66,6 +66,7 @@ draws each table's own copy pair instead).
 | `estate-action` · `estate-link` · `estate-label` | cells | narrow icon column · hand cursor and hover tint · label column of a label/value table |
 | `estate-total` · `estate-row-section` | `tr` | totals row · group band |
 | `estate-fit` · `estate-numbered` · `estate-striped` · `estate-top` | `table` (`estate-fit` on the box too) | content width · a row-number column · visible stripes · top-aligned cells |
+| `estate-compact` | the box and its `table` | dense data: one smaller size, tighter rows, no frame and no line between rows |
 | `estate-sticky` | the box | the header row stays in view while the table scrolls inside the box; `data-rows="8"` or `data-height="calc(100vh - 12rem)"` on the box says how tall |
 | `estate-narrow` · `estate-medium` | the box | at most 32rem · 42rem wide |
 | `estate-pin` | a column's `th` and `td`s | the column stays in view while a wide table scrolls sideways (the script places a second pinned column after the first) |

@@ -1,6 +1,6 @@
 {
   "name": "@ploutosservices/estate-table",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "One look and one behaviour for plain HTML tables: a stylesheet and a small script — sort, filter, copy to a spreadsheet or an email. No framework, no build step.",
   "license": "Apache-2.0",
   "author": "Ploutos Services",
@@ -31,9 +31,9 @@
   "homepage": "https://cdn.ploutos.xyz/estate/table/example.html",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ploutosservices/estate-table.git"
+    "url": "git+https://github.com/ploutos-services/estate-table.git"
   },
   "bugs": {
-    "url": "https://github.com/ploutosservices/estate-table/issues"
+    "url": "https://github.com/ploutos-services/estate-table/issues"
   }
 }
