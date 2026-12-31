@@ -61,14 +61,16 @@
   font-family: var(--estate-form-font); font-size: var(--estate-form-size); line-height: var(--estate-form-line); color: var(--estate-form-fg);
 }
 
-/* The filter row: the fields and the actions are ONE wrapping flow, GO at its end ("go should go all the way to the
-   right and to the end"), so the only space is at the end of a line, never between the fields and GO. */
+/* The filter row: the fields and the actions are ONE wrapping flow, GO at its end and at the right edge of the last
+   line ("go should go all the way to the right and to the end"). A form that fits on one line is as wide as what it
+   holds, so nothing opens before GO there; where the fields wrap, the last line's space stands before GO. */
 .estate-filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--estate-form-gap); }
 .estate-filter-fields, .estate-filter-actions { display: contents; }
 /* GO is FIRST in the markup — Enter presses a form's first submit button, and a form's other buttons may write — and is
    drawn LAST; New just before it. */
-.estate-filter-actions > .estate-go  { order: 2; }
-.estate-filter-actions > .estate-new { order: 1; }
+.estate-filter-actions > .estate-go  { order: 2; margin-left: auto; }
+.estate-filter-actions > .estate-new { order: 1; margin-left: auto; }
+.estate-filter-actions:has(> .estate-new) > .estate-go { margin-left: 0; }   /* New stays just left of GO */
 
 /* A label and its field, side by side ("Value Date: [ ]"). A field may stand alone with its placeholder
    naming it, as in a filter bar — then it carries aria-label. */
