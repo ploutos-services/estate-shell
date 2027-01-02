@@ -49,28 +49,6 @@
    "biome:style/useTemplate": 2,
    "biome:suspicious/noRedundantUseStrict": 1
   },
-  "estate/vendor/floating-ui/1.8.0/floating-ui.core.umd.min.js": {
-   "biome:complexity/noCommaOperator": 24,
-   "biome:complexity/useArrowFunction": 17,
-   "biome:complexity/useOptionalChain": 2,
-   "biome:correctness/noInnerDeclarations": 3,
-   "biome:parse": 1,
-   "biome:style/useConst": 2,
-   "biome:style/useTemplate": 3,
-   "biome:suspicious/noAssignInExpressions": 57,
-   "biome:suspicious/noDoubleEquals": 10,
-   "biome:suspicious/noRedundantUseStrict": 1
-  },
-  "estate/vendor/floating-ui/1.8.0/floating-ui.dom.umd.min.js": {
-   "biome:complexity/noCommaOperator": 34,
-   "biome:complexity/useArrowFunction": 14,
-   "biome:correctness/noUnusedVariables": 3,
-   "biome:style/useConst": 3,
-   "biome:style/useTemplate": 1,
-   "biome:suspicious/noAssignInExpressions": 41,
-   "biome:suspicious/noDoubleEquals": 9,
-   "biome:suspicious/noRedundantUseStrict": 1
-  },
   "estate/weather/weather.js": {
    "biome:complexity/useOptionalChain": 2,
    "biome:correctness/noUnusedVariables": 2,
@@ -115,6 +93,11 @@
   }
  },
  "raised": [],
- "seal": "444506f3f00f7614",
- "skip": []
+ "seal": "3a4caf614defc0d2",
+ "skip": [
+  {
+   "path": "estate/vendor/*",
+   "why": "other makers' packages, as published"
+  }
+ ]
 }
