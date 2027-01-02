@@ -1,0 +1,303 @@
+#!/usr/bin/env python3
+"""What public engines say about this tree, counted by file and category; no change may raise a count.
+
+    tests/craft/count-faults                  red when a count is above tests/craft/faults.json
+    tests/craft/count-faults --lower          write the counts that fell; never a higher one
+    tests/craft/count-faults --raise "<why>"  write the counts that rose too, each with that reason
+    tests/craft/count-faults --control        put one fault of each kind into a copy; every one must be seen
+    tests/craft/count-faults --totals         the counts by category
+
+ruff, shellcheck, biome and phpstan (level 0) run at the settings they ship with, at the versions of engines.txt beside
+this file, fetched once into --engines. What a comment hides from an engine is counted as `<engine>:silenced`.
+
+faults.json is written by this program: `counts`, and `raised` with each rise's reason, are sealed, and a hand that
+changes one is red. Two lists in it are written by hand, each row with its reason: `skip`, the paths that are not ours
+or that a build writes, and `bare`, the PHP files that open with no tag because their host adds it.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import fnmatch
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+HELD = 'tests/craft/faults.json'
+MARKS = {'php': ('phpstan', re.compile(r'@phpstan-ignore')), 'sh': ('shellcheck', re.compile(r'#\s*shellcheck\s+(?:.*\s)?disable=')),
+         'js': ('biome', re.compile(r'biome-ignor[e]|eslint-disabl[e]|@ts-(?:ignore|nocheck|expect-error)')),
+         'py': ('types', re.compile(r'#\s*(?:type|mypy|pyright):\s*ignore'))}
+SEMGREP = re.compile(r'(?:#|//|\*)\s*nosem(?:grep)')
+
+
+class Broken(Exception):
+    """An engine is missing or failed by itself: never the same as no fault."""
+
+
+def engines(folder: Path, wanted: set[str]) -> dict[str, str]:
+    """Each engine's program, fetched when it is not there; its sha256 is checked before it is kept."""
+    out = {}
+    for line in (HERE / 'engines.txt').read_text().splitlines():
+        if not line or line.startswith('#'):
+            continue
+        name, version, url, digest = line.split()
+        if name not in wanted:
+            continue
+        kept = folder / f'{name}-{version}-{digest[:12]}'
+        if not kept.exists():
+            folder.mkdir(parents=True, exist_ok=True)
+            try:
+                with urllib.request.urlopen(url, timeout=60) as r:
+                    data = r.read()
+            except OSError as e:
+                raise Broken(f'{name} could not be fetched: {e}') from e
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise Broken(f'{name}: what {url} gave is not the file named in tests/craft/engines.txt')
+            if url.endswith('.whl'):
+                with zipfile.ZipFile(io.BytesIO(data)) as z:
+                    data = z.read(next(n for n in z.namelist() if n.endswith(f'/scripts/{name}')))
+            part = folder / f'{kept.name}.{os.getpid()}'
+            part.write_bytes(data)
+            part.chmod(0o755)
+            part.replace(kept)
+        out[name] = str(kept)
+    return out
+
+
+SUFFIX = {'php': 'php', **dict.fromkeys(('py', 'pyi', 'pyw'), 'py'), **dict.fromkeys(('sh', 'bash'), 'sh'),
+          **dict.fromkeys(('js', 'mjs', 'cjs', 'jsx', 'ts', 'mts', 'cts', 'tsx'), 'js')}
+
+
+def kind(root: Path, name: str) -> str | None:
+    if k := SUFFIX.get(Path(name).suffix[1:].lower()):
+        return k
+    with open(root / name, 'rb') as f:
+        first = f.readline(200)
+    if not first.startswith(b'#!'):
+        return None
+    return 'py' if b'python' in first else 'php' if b'php' in first else 'sh' if re.search(rb'\b(ba|da)?sh\b', first) else None
+
+
+def listed(name: str, rows: list) -> bool:
+    return any(fnmatch.fnmatch(name, x['path']) for x in rows)
+
+
+def is_bare(name: str, rows: list) -> bool:
+    return Path(name).suffix in ('', '.php') and listed(name, rows)
+
+
+def said(command: list[str], fine: tuple[int, ...], root: Path) -> str:
+    r = subprocess.run(command, cwd=root, capture_output=True, text=True, check=False)
+    if r.returncode not in fine:
+        raise Broken(f'{Path(command[0]).name} ended {r.returncode}: {(r.stderr or r.stdout).strip()[-600:]}')
+    return r.stdout
+
+
+def look(root: Path, names: list[str], tools: dict[str, str], bare: list) -> list[tuple[str, str, int, str]]:
+    """Every fault: the file, engine:category, the line, the engine's words."""
+    of = collections.defaultdict(list)
+    for n in names:
+        if (root / n).is_file() and not (root / n).is_symlink() and (k := 'php' if is_bare(n, bare) else kind(root, n)):
+            of[k].append(n)
+    found = []
+
+    def place(path: str) -> str:
+        return os.path.relpath(path, root) if os.path.isabs(path) else os.path.normpath(path)
+
+    def ruff(*more: str) -> list[tuple[str, str, int, str]]:
+        out = said([tools['ruff'], 'check', '--isolated', '--no-cache', '--extend-ignore=EXE001,EXE002', '--output-format=json', *more, '--', *of['py']], (0, 1), root)
+        return [(place(x['filename']), f"ruff:{x['code'] or 'syntax'}", x['location']['row'], x['message']) for x in json.loads(out)]
+    if of['py']:
+        seen = ruff()
+        found += seen
+        shown = collections.Counter(x[:3] for x in seen)
+        for x in ruff('--ignore-noqa'):
+            if shown[x[:3]]:
+                shown[x[:3]] -= 1
+            else:
+                found.append((x[0], 'ruff:silenced', x[2], f'{x[1][5:]} hidden by a comment: {x[3]}'))
+    if of['sh']:
+        out = said([tools['shellcheck'], '--norc', '--format=json', '--', *of['sh']], (0, 1), root)
+        found += [(place(x['file']), f"shellcheck:SC{x['code']}", x['line'], x['message']) for x in json.loads(out)]
+    if of['js']:
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / 'biome.json').write_text('{"root": true}')
+            out = said([tools['biome'], 'lint', f'--config-path={t}', '--reporter=json', '--max-diagnostics=none',
+                        '--files-max-size=20000000', '--', *of['js']], (0, 1), root)
+        answer = json.loads(out)
+        read = answer['summary']['changed'] + answer['summary']['unchanged']
+        if read != len(of['js']) or answer['summary']['diagnosticsNotPrinted']:
+            raise Broken(f"biome read {read} of {len(of['js'])} files and left {answer['summary']['diagnosticsNotPrinted']} faults out")
+        found += [(place(x['location']['path']), f"biome:{x['category'].removeprefix('lint/')}", (x['location'].get('start') or {}).get('line', 0),
+                   x['message']) for x in answer['diagnostics']]
+    if of['php']:      # include_path: a package that one machine has and another has not must not move the count
+        if not shutil.which('php'):
+            raise Broken('phpstan needs php, and this machine has none')
+        with tempfile.TemporaryDirectory() as t:      # read in a copy, where a file with no tag is given one on its first line
+            tree = Path(t).resolve() / 'tree'
+            shown_as = {}
+            for n in of['php']:
+                text = (root / n).read_bytes()
+                copy = tree / (n if n.lower().endswith('.php') else f'{n}.php')
+                copy.parent.mkdir(parents=True, exist_ok=True)
+                copy.write_bytes(b'<?php ' + text if is_bare(n, bare) else text)
+                shown_as[str(copy)] = n
+            conf = Path(t) / 'phpstan.neon'
+            conf.write_text(f'parameters:\n  level: 0\n  phpVersion: 80400\n  tmpDir: {t}/cache\n')
+            while shown_as:     # one file it cannot read makes phpstan silent on all others: count that file, and ask again without it
+                out = said(['php', '-d', 'include_path=.', tools['phpstan'], 'analyse', '-c', str(conf), '--no-progress',
+                            '--error-format=json', '--memory-limit=2G', '--', *shown_as], (0, 1), tree)
+                try:
+                    answer = json.loads(out)
+                except ValueError as e:
+                    raise Broken(f'phpstan gave no report: {out[-400:]}') from e
+                seen = [(f.split(' (in context')[0], m.get('identifier') or 'other', m.get('line') or 0, m['message'])
+                        for f, x in answer['files'].items() for m in x['messages']]
+                for words in answer['errors']:
+                    crash = re.match(r'Internal error: (.*?) while analysing file (\S+)', words, re.DOTALL)
+                    if not crash or crash[2] not in shown_as:
+                        raise Broken(f'phpstan: {words}')
+                    seen.append((crash[2], 'crash', 0, crash[1]))
+                unread = {x[0] for x in seen if x[1] in ('crash', 'phpstan.parse')}
+                found += [(shown_as[f], f'phpstan:{what}', line, words) for f, what, line, words in seen if not unread or f in unread]
+                if not unread:
+                    break
+                for f in unread:
+                    del shown_as[f]
+    for k, files in of.items():
+        engine, mark = MARKS[k]
+        for n in files:
+            for i, line in enumerate((root / n).read_text(encoding='utf-8', errors='replace').splitlines(), 1):
+                if mark.search(line):
+                    found.append((n, f'{engine}:silenced', i, line.strip()[:120]))
+                if SEMGREP.search(line):
+                    found.append((n, 'semgrep:silenced', i, line.strip()[:120]))
+    return found
+
+
+def by_file(found: list) -> dict[str, dict[str, int]]:
+    out: dict[str, dict[str, int]] = {}
+    for name, what, _, _ in found:
+        out.setdefault(name, {}).setdefault(what, 0)
+        out[name][what] += 1
+    return out
+
+
+def above(now: dict, held: dict) -> list[tuple[str, str, int, int]]:
+    """Where `now` is more than `held`: file, category, held, now."""
+    return sorted((f, w, held.get(f, {}).get(w, 0), n) for f, x in now.items() for w, n in x.items() if n > held.get(f, {}).get(w, 0))
+
+
+def seal(file: dict) -> str:
+    return hashlib.sha256(json.dumps([file['counts'], file['raised']], sort_keys=True).encode()).hexdigest()[:16]
+
+
+def written(file: dict) -> str:
+    return json.dumps({**file, 'seal': seal(file)}, indent=1, sort_keys=True) + '\n'
+
+
+# A silencing word is written in two pieces where an engine would take it for one in this file.
+CONTROL = {'zz_control.py': ('import os\n\n\ndef f(a=[]):  # noqa: B006\n    return a\n', {'ruff:F401', 'ruff:silenced'}),
+           'zz_control_two.py': (('import json  # ruff: ignore[F401]\n\nx = 1  # type' ': ignore\n'), {'ruff:silenced', 'types:silenced'}),
+           'zz-bare': ('$q = 1;\nzz_no_such_either();\n', {'phpstan:function.notFound'}),
+           'zz-control': ('#!/usr/bin/env bash\n# shellcheck shell=bash disable=SC2034\nunused=1\nrm $1\n', {'shellcheck:SC2086', 'shellcheck:silenced'}),
+           'zz_control.ts': (('let a: any = 1;\n// biome-ignor' 'e lint/suspicious/noDebugger: x\ndebugger;\n'),
+                             {'biome:suspicious/noExplicitAny', 'biome:silenced'}),
+           'zz_broken.php': ('<?php\nfunction (;\n', {'phpstan:phpstan.parse'}),
+           'zz_control.php': (('<?php\n// @phpstan-ignore-next-line\nzz_no_such();\nzz_no_such();\n$q = 1; // nosem' 'grep\n'),
+                              {'phpstan:function.notFound', 'phpstan:silenced', 'semgrep:silenced'})}
+ENGINE = {'py': 'ruff', 'sh': 'shellcheck', 'js': 'biome', 'php': 'phpstan'}
+
+
+def control(tools: dict[str, str], kinds: set[str]) -> int:
+    bad, bare = 0, [{'path': 'zz-bare'}]
+    with tempfile.TemporaryDirectory() as t:
+        root = Path(t).resolve()
+        for name, (text, _) in CONTROL.items():
+            (root / name).write_text(text)
+        wanted = {n: w for n, (_, w) in CONTROL.items() if ('php' if is_bare(n, bare) else kind(root, n)) in kinds}
+        rose = {(f, w) for f, w, _, _ in above(by_file(look(root, sorted(wanted), tools, bare)), {})}
+    for name, categories in wanted.items():
+        for w in sorted(categories):
+            ok = (name, w) in rose
+            bad += not ok
+            print(f"  {'ok  ' if ok else 'FAIL'} {w} is seen in {name}")
+    a = {'counts': {'x.py': {'ruff:F401': 1}}, 'raised': []}
+    for what, ok in (('a number raised by hand breaks the seal', seal(a) != seal({**a, 'counts': {'x.py': {'ruff:F401': 2}}})),
+                     ('a fault moved to another file is a rise there', bool(above({'y.py': {'ruff:F401': 1}}, a['counts'])))):
+        bad += not ok
+        print(f"  {'ok  ' if ok else 'FAIL'} {what}")
+    return 1 if bad else 0
+
+
+def tracked(root: Path) -> list[str]:
+    return sorted(set(filter(None, said(['git', 'ls-files', '-coz', '--exclude-standard'], (0,), root).split('\0'))))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    for flag in ('--lower', '--control', '--totals'):
+        ap.add_argument(flag, action='store_true')
+    ap.add_argument('--raise', dest='why')
+    ap.add_argument('--engines', type=Path, default=Path.home() / '.cache/count-faults')
+    a = ap.parse_args()
+    path = ROOT / HELD
+    if not path.exists():
+        raise Broken(f'{HELD} is not there')
+    file = json.loads(path.read_text())
+    if any(not x.get('why', '').strip() for x in file['skip'] + file['bare']):
+        raise Broken(f'{HELD}: a row of skip or bare has no reason')
+    if file['seal'] != seal(file):
+        raise Broken(f'{HELD}: counts or raised were changed by hand; take the last good one from git, then use --lower or --raise')
+    names = [n for n in tracked(ROOT) if not listed(n, file['skip'])]
+    kinds = {k for n in names if (ROOT / n).is_file() and not (ROOT / n).is_symlink()
+             and (k := 'php' if is_bare(n, file['bare']) else kind(ROOT, n))}
+    if not kinds:
+        raise Broken('no file is left to count')
+    tools = engines(a.engines, {ENGINE[k] for k in kinds})
+    if a.control:
+        return control(tools, kinds)
+    found = look(ROOT, names, tools, file['bare'])
+    now = by_file(found)
+    if a.totals:
+        for what, n in collections.Counter(x[1] for x in found).most_common():
+            print(f'{n:6} {what}')
+        print(f'{len(found):6} in all')
+        return 0
+    held = file['counts']
+    rose, fell = above(now, held), above(held, now)
+    if a.lower or a.why:
+        counts = {f: {w: n if a.why else min(n, held.get(f, {}).get(w, 0)) for w, n in x.items()} for f, x in now.items()}
+        counts = {f: y for f, x in counts.items() if (y := {w: n for w, n in x.items() if n})}
+        raised = [r for r in file['raised'] if counts.get(r['file'], {}).get(r['category']) == r['to']]
+        raised += [{'file': f, 'category': w, 'to': n, 'why': a.why} for f, w, _, n in rose if a.why]
+        path.write_text(written({**file, 'counts': counts, 'raised': raised}))
+        print(f'{HELD}: {sum(n for x in counts.values() for n in x.values())} held')
+        return 1 if rose and not a.why else 0
+    for f, w, was, n in rose:
+        print(f'ROSE {f} {w}: {was} -> {n}')
+        for x in found:
+            if x[:2] == (f, w):
+                print(f'     {f}:{x[2]} {x[3]}')
+    if fell:
+        print(f'{len(fell)} count(s) fell: run tests/craft/count-faults --lower and commit {HELD}')
+    print(f'{len(found)} faults, {sum(n for x in held.values() for n in x.values())} held')
+    return 1 if rose else 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except Broken as e:
+        sys.exit(f'BROKEN: {e}')

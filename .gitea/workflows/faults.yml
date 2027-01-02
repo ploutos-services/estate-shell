@@ -1,0 +1,16 @@
+name: faults
+
+# No push may add a fault that ruff, shellcheck or biome counts. Old ones stay; a new one is mended, or recorded with
+# its reason: tests/craft/count-faults --raise "<why>".
+on: push
+
+jobs:
+  faults:
+    runs-on: ci
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: the count sees a planted fault, then no count has risen
+        run: |
+          python3 tests/craft/count-faults --control
+          python3 tests/craft/count-faults

@@ -1,0 +1,120 @@
+{
+ "bare": [],
+ "counts": {
+  "estate/hover/estate-hover.js": {
+   "biome:complexity/useArrowFunction": 11,
+   "biome:complexity/useOptionalChain": 2,
+   "biome:correctness/noInnerDeclarations": 3,
+   "biome:style/useTemplate": 2,
+   "biome:suspicious/noRedundantUseStrict": 1
+  },
+  "estate/print/estate-print.js": {
+   "biome:complexity/useArrowFunction": 3,
+   "biome:correctness/noInnerDeclarations": 4,
+   "biome:style/useTemplate": 4,
+   "biome:suspicious/noRedundantUseStrict": 1
+  },
+  "estate/save/estate-save.js": {
+   "biome:complexity/useArrowFunction": 28,
+   "biome:correctness/noInnerDeclarations": 10,
+   "biome:style/useTemplate": 9,
+   "biome:suspicious/noRedundantUseStrict": 1
+  },
+  "estate/table/estate-table.js": {
+   "biome:complexity/noCommaOperator": 1,
+   "biome:complexity/noUselessEscapeInRegex": 1,
+   "biome:complexity/useArrowFunction": 180,
+   "biome:complexity/useOptionalChain": 30,
+   "biome:correctness/noInnerDeclarations": 50,
+   "biome:correctness/noUnusedFunctionParameters": 2,
+   "biome:correctness/noUnusedVariables": 8,
+   "biome:style/useExponentiationOperator": 1,
+   "biome:style/useTemplate": 29,
+   "biome:suspicious/noAssignInExpressions": 5,
+   "biome:suspicious/noGlobalIsFinite": 1,
+   "biome:suspicious/noPrototypeBuiltins": 1,
+   "biome:suspicious/noRedundantUseStrict": 1
+  },
+  "estate/tip/estate-tip.js": {
+   "biome:complexity/useArrowFunction": 13,
+   "biome:complexity/useOptionalChain": 3,
+   "biome:style/useTemplate": 2,
+   "biome:suspicious/noRedundantUseStrict": 1
+  },
+  "estate/titlebar/titlebar.js": {
+   "biome:complexity/useArrowFunction": 11,
+   "biome:complexity/useOptionalChain": 2,
+   "biome:correctness/noInnerDeclarations": 4,
+   "biome:correctness/noUnusedVariables": 2,
+   "biome:style/useTemplate": 2,
+   "biome:suspicious/noRedundantUseStrict": 1
+  },
+  "estate/vendor/floating-ui/1.8.0/floating-ui.core.umd.min.js": {
+   "biome:complexity/noCommaOperator": 24,
+   "biome:complexity/useArrowFunction": 17,
+   "biome:complexity/useOptionalChain": 2,
+   "biome:correctness/noInnerDeclarations": 3,
+   "biome:parse": 1,
+   "biome:style/useConst": 2,
+   "biome:style/useTemplate": 3,
+   "biome:suspicious/noAssignInExpressions": 57,
+   "biome:suspicious/noDoubleEquals": 10,
+   "biome:suspicious/noRedundantUseStrict": 1
+  },
+  "estate/vendor/floating-ui/1.8.0/floating-ui.dom.umd.min.js": {
+   "biome:complexity/noCommaOperator": 34,
+   "biome:complexity/useArrowFunction": 14,
+   "biome:correctness/noUnusedVariables": 3,
+   "biome:style/useConst": 3,
+   "biome:style/useTemplate": 1,
+   "biome:suspicious/noAssignInExpressions": 41,
+   "biome:suspicious/noDoubleEquals": 9,
+   "biome:suspicious/noRedundantUseStrict": 1
+  },
+  "estate/weather/weather.js": {
+   "biome:complexity/useOptionalChain": 2,
+   "biome:correctness/noUnusedVariables": 2,
+   "biome:style/useTemplate": 2,
+   "biome:suspicious/useIterableCallbackReturn": 5
+  },
+  "packages/estate-table/estate-table-check-needs-server.js": {
+   "biome:style/useNodejsImportProtocol": 3,
+   "biome:style/useTemplate": 1,
+   "biome:suspicious/noRedundantUseStrict": 1
+  },
+  "packages/estate-table/estate-table-core.js": {
+   "biome:complexity/noUselessEscapeInRegex": 1,
+   "biome:complexity/useArrowFunction": 35,
+   "biome:complexity/useOptionalChain": 3,
+   "biome:correctness/noInnerDeclarations": 25,
+   "biome:correctness/noUnusedFunctionParameters": 1,
+   "biome:correctness/noUnusedVariables": 9,
+   "biome:style/useTemplate": 11,
+   "biome:suspicious/noAssignInExpressions": 3,
+   "biome:suspicious/noGlobalIsFinite": 1,
+   "biome:suspicious/noPrototypeBuiltins": 1
+  },
+  "packages/estate-table/estate-table-react.js": {
+   "biome:complexity/noUselessEscapeInRegex": 1,
+   "biome:complexity/useArrowFunction": 249,
+   "biome:complexity/useOptionalChain": 21,
+   "biome:correctness/noInnerDeclarations": 78,
+   "biome:correctness/noUnusedFunctionParameters": 3,
+   "biome:correctness/noUnusedVariables": 10,
+   "biome:style/useExponentiationOperator": 1,
+   "biome:style/useTemplate": 61,
+   "biome:suspicious/noAssignInExpressions": 5,
+   "biome:suspicious/noGlobalIsFinite": 1,
+   "biome:suspicious/noPrototypeBuiltins": 2,
+   "biome:suspicious/noRedeclare": 1
+  },
+  "tests/save.py": {
+   "ruff:BLE001": 1,
+   "ruff:I001": 1,
+   "ruff:UP031": 1
+  }
+ },
+ "raised": [],
+ "seal": "444506f3f00f7614",
+ "skip": []
+}
